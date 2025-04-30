@@ -1,0 +1,47 @@
+[
+  {
+    "timestamp": "2025-04-28 18:43:58",
+    "counts": {
+      "fully ripe": 187,
+      "Ripe bunch": 21,
+      "ripe": 2
+    },
+    "total": 210
+  },
+  {
+    "timestamp": "2025-04-28 19:46:43",
+    "counts": {
+      "fully ripe": 187,
+      "Ripe bunch": 21,
+      "ripe": 2
+    },
+    "total": 210
+  },
+  {
+    "timestamp": "2025-04-28 19:46:59",
+    "counts": {
+      "fully ripe": 187,
+      "Ripe bunch": 21,
+      "ripe": 2
+    },
+    "total": 210
+  },
+  {
+    "timestamp": "2025-04-28 19:47:10",
+    "counts": {
+      "fully ripe": 374,
+      "Ripe bunch": 42,
+      "ripe": 4
+    },
+    "total": 420
+  },
+  {
+    "timestamp": "2025-04-28 20:24:23",
+    "counts": {
+      "fully ripe": 187,
+      "Ripe bunch": 21,
+      "ripe": 2
+    },
+    "total": 210
+  }
+]
