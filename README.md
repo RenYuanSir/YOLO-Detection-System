@@ -27,7 +27,7 @@
 | 组件               | 技术选型                  |
 |--------------------|--------------------------|
 | 前端框架           | PySide6 (Qt for Python)  |
-| 目标检测           | Ultralytics YOLOv5       |
+| 目标检测           | Ultralytics YOLO         |
 | 3D感知            | Luxonis DepthAI          |
 | 数据可视化         | Matplotlib               |
 | 日志管理           | Python logging           |
