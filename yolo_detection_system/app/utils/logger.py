@@ -4,7 +4,7 @@ from loguru import logger
 
 from app.config import settings
 
-__all__ = ["setup_logging"]
+__all__ = ["setup_logging", "logger"]
 
 
 def setup_logging() -> None:
