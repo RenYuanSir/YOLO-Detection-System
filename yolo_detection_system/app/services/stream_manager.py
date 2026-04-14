@@ -114,6 +114,7 @@ class StreamManager:
             self.running = False
             self.source = None
             self.fps = 0.0
+            self.error_message = None
             logger.info("Stream stopped")
 
     def reset_counter(self) -> None:
@@ -134,6 +135,7 @@ class StreamManager:
                 frame: np.ndarray = result_queue.get(timeout=1.0)
             except queue.Empty:
                 with self._state_lock:
+                    result_queue = self._result_queue
                     running = self.running
                 continue
 
@@ -159,6 +161,8 @@ class StreamManager:
             self.last_activity = time.time()
 
     def _on_error(self, message: str) -> None:
+        # Do not call self.stop() here; this callback runs inside the worker
+        # threads, and stop() tries to join those same threads, which deadlocks.
         with self._state_lock:
             self.error_message = message
             self.running = False
