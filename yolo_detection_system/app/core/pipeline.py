@@ -48,6 +48,9 @@ class CaptureThread(threading.Thread):
             if self.on_error:
                 self.on_error(str(e))
             return
+        finally:
+            if not self.camera.is_connected() and not self.video.is_open():
+                self._cleanup()
 
         while not self.stop_event.is_set():
             frame = None
@@ -112,17 +115,16 @@ class InferenceThread(threading.Thread):
                     plotted = result.plot(line_width=1)
                     plotted = cv2.resize(plotted, settings.INFERENCE_SIZE)
 
-                    try:
-                        self.result_queue.put(plotted, block=False)
-                    except queue.Full:
+                    # Replace oldest result if queue is full (keep-latest semantics)
+                    if self.result_queue.full():
                         try:
                             self.result_queue.get_nowait()
                         except queue.Empty:
                             pass
-                        try:
-                            self.result_queue.put_nowait(plotted)
-                        except queue.Full:
-                            pass
+                    try:
+                        self.result_queue.put_nowait(plotted)
+                    except queue.Full:
+                        pass
 
                     self._frame_count += 1
                     now = time.time()
@@ -135,6 +137,8 @@ class InferenceThread(threading.Thread):
                         self._last_time = now
             except Exception as e:
                 logger.error(f"Inference error: {e}")
+            finally:
+                self.raw_queue.task_done()
 
     def reset_counter(self) -> None:
         self.counter.reset()
