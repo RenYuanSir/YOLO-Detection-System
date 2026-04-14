@@ -1,13 +1,17 @@
-from app.config import settings
+from app.config import Settings
 
 
-def test_settings_model_path_exists():
-    assert settings.MODELS_DIR.exists() is True
+def test_settings_defaults():
+    s = Settings()
+    assert s.CUDA_DEVICE == "cuda:0"
+    assert s.LOG_RETENTION_DAYS == 7
+    assert s.INFERENCE_SIZE == (640, 640)
+    assert s.MODEL_PATH.name == "best.pt"
 
 
-def test_settings_log_dir_exists():
-    assert settings.LOG_DIR.exists() is True
-
-
-def test_settings_cuda_device():
-    assert settings.CUDA_DEVICE in ("cuda:0", "cpu")
+def test_settings_env_override(monkeypatch):
+    monkeypatch.setenv("CUDA_DEVICE", "cpu")
+    monkeypatch.setenv("LOG_RETENTION_DAYS", "14")
+    s = Settings()
+    assert s.CUDA_DEVICE == "cpu"
+    assert s.LOG_RETENTION_DAYS == 14

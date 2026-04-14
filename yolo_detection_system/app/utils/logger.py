@@ -4,6 +4,8 @@ from loguru import logger
 
 from app.config import settings
 
+__all__ = ["setup_logging"]
+
 
 def setup_logging() -> None:
     settings.LOG_DIR.mkdir(parents=True, exist_ok=True)
