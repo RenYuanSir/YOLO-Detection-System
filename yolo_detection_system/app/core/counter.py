@@ -1,4 +1,4 @@
-from typing import Dict, Optional
+from typing import Dict, Optional, Any
 import numpy as np
 
 
@@ -9,8 +9,9 @@ class ObjectCounter:
         self.tracked_objects: Dict[int, dict] = {}
         self.max_frames_missing = 30
 
-    def update(self, results) -> Optional[Dict[str, int]]:
+    def update(self, results: Any) -> Optional[Dict[str, int]]:
         if not results.boxes:
+            self._increment_missing_frames()
             return None
 
         boxes = results.boxes.xyxy.cpu().numpy()
@@ -21,11 +22,13 @@ class ObjectCounter:
             else None
         )
 
+        self._increment_missing_frames()
+
         if track_ids is None:
             return self._simple_count(boxes, clss)
         return self._track_count(boxes, clss, track_ids)
 
-    def _track_count(self, boxes, clss, track_ids) -> Dict[str, int]:
+    def _track_count(self, boxes: np.ndarray, clss: np.ndarray, track_ids: np.ndarray) -> Dict[str, int]:
         counts: Dict[str, int] = {}
         for box, cls, track_id in zip(boxes, clss, track_ids):
             cls = int(cls)
@@ -42,10 +45,13 @@ class ObjectCounter:
                     "cls": cls_name,
                     "counted": False,
                     "positions": [],
+                    "missing_frames": 0,
                 }
                 counts[cls_name] += 1
                 self.classwise_counts[cls_name]["IN"] += 1
                 self.tracked_objects[track_id]["counted"] = True
+            else:
+                self.tracked_objects[track_id]["missing_frames"] = 0
 
             centroid = ((float(box[0]) + float(box[2])) / 2, (float(box[1]) + float(box[3])) / 2)
             self.tracked_objects[track_id]["positions"].append(centroid)
@@ -53,7 +59,7 @@ class ObjectCounter:
         self._cleanup_tracked_objects()
         return counts
 
-    def _simple_count(self, boxes, clss) -> Dict[str, int]:
+    def _simple_count(self, boxes: np.ndarray, clss: np.ndarray) -> Dict[str, int]:
         counts: Dict[str, int] = {}
         for _, cls in zip(boxes, clss):
             cls = int(cls)
@@ -66,10 +72,14 @@ class ObjectCounter:
             self.classwise_counts[cls_name]["IN"] += 1
         return counts
 
+    def _increment_missing_frames(self) -> None:
+        for obj in self.tracked_objects.values():
+            obj["missing_frames"] += 1
+
     def _cleanup_tracked_objects(self) -> None:
         to_delete = [
             tid for tid, obj in self.tracked_objects.items()
-            if len(obj["positions"]) > self.max_frames_missing
+            if obj["missing_frames"] >= self.max_frames_missing
         ]
         for tid in to_delete:
             del self.tracked_objects[tid]
