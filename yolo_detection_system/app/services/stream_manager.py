@@ -28,7 +28,7 @@ class StreamManager:
             return
         self._initialized = True
 
-        self._state_lock = threading.Lock()
+        self._state_lock = threading.RLock()
         self.running = False
         self.source: Optional[str] = None
         self.fps = 0.0
@@ -86,10 +86,13 @@ class StreamManager:
             self.running = True
 
             if source.lower() == "depthai":
-                time.sleep(0.5)
-                if self._capture_thread.camera.is_connected():
-                    self.device_name = self._capture_thread.camera.device_name
-                    self.usb_speed = self._capture_thread.camera.usb_speed
+                deadline = time.time() + 3.0
+                while time.time() < deadline:
+                    if self._capture_thread.camera.is_connected():
+                        self.device_name = self._capture_thread.camera.device_name
+                        self.usb_speed = self._capture_thread.camera.usb_speed
+                        break
+                    time.sleep(0.1)
 
             logger.info(f"Stream started from source: {source}")
 
@@ -118,16 +121,20 @@ class StreamManager:
             if self._inference_thread:
                 self._inference_thread.reset_counter()
             self.current_counts = {}
-        logger.info("Counter reset")
+            logger.info("Counter reset")
 
     def get_frame_generator(self) -> Iterator[bytes]:
         """Yield MJPEG frame bytes."""
-        while True:
+        with self._state_lock:
+            result_queue = self._result_queue
+            running = self.running
+
+        while running:
             try:
-                frame: np.ndarray = self._result_queue.get(timeout=1.0)
+                frame: np.ndarray = result_queue.get(timeout=1.0)
             except queue.Empty:
-                if not self.running:
-                    break
+                with self._state_lock:
+                    running = self.running
                 continue
 
             ret, jpeg = cv2.imencode(".jpg", frame)
@@ -156,6 +163,7 @@ class StreamManager:
             self.error_message = message
             self.running = False
         logger.error(message)
+        self._stop_event.set()
 
     def get_status(self) -> dict:
         with self._state_lock:
