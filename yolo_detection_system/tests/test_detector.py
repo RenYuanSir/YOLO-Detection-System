@@ -1,65 +1,35 @@
-import pytest
-from unittest.mock import MagicMock, patch
+import sys
+from unittest.mock import MagicMock
 
-import builtins
-_real_import = builtins.__import__
+sys.modules["torch"] = MagicMock()
+sys.modules["ultralytics"] = MagicMock()
+
+import numpy as np
+from unittest.mock import patch
+
+from app.core.detector import ObjectDetector
 
 
-@patch("builtins.__import__")
-def test_detector_loads_model(mock_import):
-    mock_torch = MagicMock()
-    mock_torch.cuda.is_available.return_value = False
-    mock_ultralytics = MagicMock()
+@patch("app.core.detector.YOLO")
+def test_detector_loads_model(mock_yolo):
     mock_model = MagicMock()
     mock_model.names = {"0": "person"}
-    mock_ultralytics.YOLO.return_value = mock_model
-
-    def side_effect(name, *args, **kwargs):
-        if name == "torch":
-            return mock_torch
-        if name == "ultralytics":
-            return mock_ultralytics
-        return _real_import(name, *args, **kwargs)
-
-    mock_import.side_effect = side_effect
-
-    import sys
-    if "app.core.detector" in sys.modules:
-        del sys.modules["app.core.detector"]
-    from app.core.detector import ObjectDetector
+    mock_yolo.return_value = mock_model
 
     det = ObjectDetector(model_path="fake.pt")
     assert det.class_names == {"0": "person"}
-    mock_ultralytics.YOLO.assert_called_once_with("fake.pt")
+    mock_yolo.assert_called_once_with("fake.pt")
 
 
-@patch("builtins.__import__")
-def test_detector_detect_calls_track(mock_import):
-    mock_torch = MagicMock()
-    mock_torch.cuda.is_available.return_value = False
-    mock_ultralytics = MagicMock()
+@patch("app.core.detector.YOLO")
+def test_detector_detect_calls_track(mock_yolo):
     mock_model = MagicMock()
     mock_model.names = {"0": "person"}
     mock_result = MagicMock()
     mock_model.track.return_value = [mock_result]
-    mock_ultralytics.YOLO.return_value = mock_model
-
-    def side_effect(name, *args, **kwargs):
-        if name == "torch":
-            return mock_torch
-        if name == "ultralytics":
-            return mock_ultralytics
-        return _real_import(name, *args, **kwargs)
-
-    mock_import.side_effect = side_effect
-
-    import sys
-    if "app.core.detector" in sys.modules:
-        del sys.modules["app.core.detector"]
-    from app.core.detector import ObjectDetector
+    mock_yolo.return_value = mock_model
 
     det = ObjectDetector(model_path="fake.pt")
-    import numpy as np
     frame = np.zeros((640, 640, 3), dtype=np.uint8)
     result = det.detect(frame)
 
