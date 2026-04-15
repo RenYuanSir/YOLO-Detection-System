@@ -12,8 +12,14 @@ manager = StreamManager()
 
 @router.get("/current", response_model=CurrentStats)
 def get_current_stats():
-    counts = manager.get_current_counts()
-    return CurrentStats(counts=counts, total=sum(counts.values()))
+    current_counts = manager.get_current_counts()
+    total_counts = manager.get_total_counts()
+    return CurrentStats(
+        current_counts=current_counts,
+        current_total=sum(current_counts.values()),
+        total_counts=total_counts,
+        total_total=sum(total_counts.values()),
+    )
 
 
 @router.get("/history")

@@ -41,10 +41,10 @@
                 </div>
 
                 <div class="card">
-                    <h3>实时统计 (总计: {{ stats.total }})</h3>
+                    <h3>实时统计 (当前: {{ stats.current_total }}) | 总计 (累计: {{ stats.total_total }})</h3>
                     <ul>
-                        <li v-for="(count, cls) in stats.counts" :key="cls">{{ cls }}: {{ count }}</li>
-                        <li v-if="stats.total === 0">暂无数据</li>
+                        <li v-for="(count, cls) in stats.current_counts" :key="'c-' + cls">{{ cls }}: {{ count }} (实时) / {{ stats.total_counts[cls] || 0 }} (总计)</li>
+                        <li v-if="stats.current_total === 0 && stats.total_total === 0">暂无数据</li>
                     </ul>
                 </div>
 

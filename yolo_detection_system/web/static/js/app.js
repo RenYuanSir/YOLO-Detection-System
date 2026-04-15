@@ -4,7 +4,7 @@ createApp({
     data() {
         return {
             status: { running: false, source: null, fps: 0, device_name: null, usb_speed: null },
-            stats: { counts: {}, total: 0 },
+            stats: { current_counts: {}, current_total: 0, total_counts: {}, total_total: 0 },
             logs: [],
             sourceType: 'depthai',
             videoUrl: '',

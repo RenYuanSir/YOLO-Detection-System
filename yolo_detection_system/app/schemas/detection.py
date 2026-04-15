@@ -16,8 +16,10 @@ class DetectionStatus(BaseModel):
 
 
 class CurrentStats(BaseModel):
-    counts: Dict[str, int]
-    total: int
+    current_counts: Dict[str, int]
+    current_total: int
+    total_counts: Dict[str, int]
+    total_total: int
 
 
 class HealthCheck(BaseModel):

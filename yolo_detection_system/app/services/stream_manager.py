@@ -71,6 +71,7 @@ class StreamManager:
                 raw_queue=self._raw_queue,
                 stop_event=self._stop_event,
                 on_error=self._on_error,
+                on_finished=self._on_finished,
             )
             self._inference_thread = InferenceThread(
                 detector=self._detector,
@@ -137,6 +138,9 @@ class StreamManager:
                 with self._state_lock:
                     result_queue = self._result_queue
                     running = self.running
+                    # Exit if capture thread has finished naturally
+                    if self._capture_thread and not self._capture_thread.is_alive():
+                        running = False
                 continue
 
             ret, jpeg = cv2.imencode(".jpg", frame)
@@ -169,6 +173,13 @@ class StreamManager:
         logger.error(message)
         self._stop_event.set()
 
+    def _on_finished(self) -> None:
+        """Called when capture thread finishes naturally (e.g., video EOF)."""
+        with self._state_lock:
+            self.running = False
+        logger.info("Stream finished")
+        self._stop_event.set()
+
     def get_status(self) -> dict:
         with self._state_lock:
             return {
@@ -183,3 +194,9 @@ class StreamManager:
     def get_current_counts(self) -> dict:
         with self._state_lock:
             return dict(self.current_counts)
+
+    def get_total_counts(self) -> dict:
+        with self._state_lock:
+            if self._inference_thread:
+                return self._inference_thread.counter.get_summary()
+            return {}

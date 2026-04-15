@@ -20,12 +20,14 @@ class CaptureThread(threading.Thread):
         raw_queue: queue.Queue,
         stop_event: threading.Event,
         on_error: Optional[Callable[[str], None]] = None,
+        on_finished: Optional[Callable[[], None]] = None,
     ):
         super().__init__(daemon=True)
         self.source = source
         self.raw_queue = raw_queue
         self.stop_event = stop_event
         self.on_error = on_error
+        self.on_finished = on_finished
         self.camera = DepthAICamera()
         self.video = VideoProcessor()
         self.fps = 0.0
@@ -52,23 +54,38 @@ class CaptureThread(threading.Thread):
             if not self.camera.is_connected() and not self.video.is_open():
                 self._cleanup()
 
-        while not self.stop_event.is_set():
-            frame = None
-            if self.camera.is_connected():
-                frame = self.camera.get_frame()
-            elif self.video.is_open():
+        if self.video.is_open() and self.fps > 0:
+            frame_interval = 1.0 / self.fps
+            next_frame_time = time.time()
+            while not self.stop_event.is_set():
                 frame = self.video.read_frame()
                 if frame is None:
                     logger.info("Video playback finished")
+                    if self.on_finished:
+                        self.on_finished()
                     break
-
-            if frame is not None:
+                # Pace video reading to maintain original frame rate
+                now = time.time()
+                if now < next_frame_time:
+                    time.sleep(next_frame_time - now)
+                next_frame_time += frame_interval
                 try:
                     self.raw_queue.put(frame, block=False)
                 except queue.Full:
                     pass
-            else:
-                time.sleep(0.001)
+        else:
+            while not self.stop_event.is_set():
+                frame = None
+                if self.camera.is_connected():
+                    frame = self.camera.get_frame()
+
+                if frame is not None:
+                    try:
+                        self.raw_queue.put(frame, block=False)
+                    except queue.Full:
+                        pass
+                else:
+                    time.sleep(0.001)
 
         self._cleanup()
 
