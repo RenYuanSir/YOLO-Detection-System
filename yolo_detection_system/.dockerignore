@@ -15,3 +15,7 @@ venv/
 logs/*.log
 detection.log
 detection_logs/
+
+# Frontend
+web/node_modules/
+web/dist/

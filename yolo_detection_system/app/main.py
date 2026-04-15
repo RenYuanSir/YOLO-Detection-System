@@ -44,10 +44,11 @@ def health_check():
     }
 
 
-# Mount static files if web directory exists
-if settings.WEB_DIR.exists():
-    app.mount("/static", StaticFiles(directory=settings.WEB_DIR / "static"), name="static")
+# Serve built Vite frontend from web/dist/ if available (local dev / fallback)
+web_dist = settings.WEB_DIR / "dist"
+if web_dist.exists():
+    app.mount("/static", StaticFiles(directory=web_dist), name="static")
 
     @app.get("/")
     def serve_index():
-        return FileResponse(settings.WEB_DIR / "index.html")
+        return FileResponse(web_dist / "index.html")

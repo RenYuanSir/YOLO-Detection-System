@@ -13,6 +13,7 @@ class DetectionStatus(BaseModel):
     device_name: Optional[str] = None
     usb_speed: Optional[str] = None
     error_message: Optional[str] = None
+    inference_time: Optional[float] = None
 
 
 class CurrentStats(BaseModel):

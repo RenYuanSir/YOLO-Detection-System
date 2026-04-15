@@ -1,62 +1,16 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DepthAI-YOLO 目标检测系统</title>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-    <link rel="stylesheet" href="/static/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI目标检测系统 - 边缘计算">
+  <title>AI目标检测系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div id="app">
-        <nav class="navbar">
-            <h1>DepthAI-YOLO 目标检测系统</h1>
-            <div class="status">
-                <span class="dot" :class="{ running: status.running, error: status.error_message }"></span>
-                <span>{{ status.running ? '运行中' : '就绪' }}</span>
-                <span v-if="status.fps">FPS: {{ status.fps }}</span>
-                <span v-if="status.device_name">{{ status.device_name }} @ {{ status.usb_speed }}</span>
-            </div>
-        </nav>
-
-        <div class="container">
-            <div class="video-panel">
-                <img v-if="streamUrl" :src="streamUrl" alt="Video Feed">
-                <p v-else>视频流未启动</p>
-            </div>
-
-            <div class="sidebar">
-                <div class="card">
-                    <h3>控制面板</h3>
-                    <div>
-                        <label><input type="radio" value="depthai" v-model="sourceType"> DepthAI摄像头</label><br>
-                        <label><input type="radio" value="video" v-model="sourceType"> 本地视频</label>
-                        <input v-if="sourceType === 'video'" v-model="videoUrl" placeholder="/path/to/video.mp4" style="width:100%;margin-top:8px;">
-                    </div>
-                    <div style="margin-top:12px;">
-                        <button class="btn" @click="start" :disabled="status.running">开始检测</button>
-                        <button class="btn btn-secondary" @click="stop" :disabled="!status.running">停止</button>
-                        <button class="btn btn-secondary" @click="reset" :disabled="!status.running">重置计数</button>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h3>实时统计 (当前: {{ stats.current_total }}) | 总计 (累计: {{ stats.total_total }})</h3>
-                    <ul>
-                        <li v-for="(count, cls) in stats.current_counts" :key="'c-' + cls">{{ cls }}: {{ count }} (实时) / {{ stats.total_counts[cls] || 0 }} (总计)</li>
-                        <li v-if="stats.current_total === 0 && stats.total_total === 0">暂无数据</li>
-                    </ul>
-                </div>
-
-                <div class="card">
-                    <h3>系统日志</h3>
-                    <div class="log-panel">
-                        <div class="log-line" v-for="line in logs" :key="line">{{ line }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <script src="/static/js/app.js"></script>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

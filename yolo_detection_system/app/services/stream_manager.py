@@ -36,6 +36,7 @@ class StreamManager:
         self.usb_speed: Optional[str] = None
         self.current_counts: dict = {}
         self.error_message: Optional[str] = None
+        self.inference_time: Optional[float] = None
         self.last_activity = time.time()
 
         self._raw_queue: queue.Queue = queue.Queue(maxsize=2)
@@ -59,6 +60,7 @@ class StreamManager:
             self.error_message = None
             self.current_counts = {}
             self.fps = 0.0
+            self.inference_time = None
             self.device_name = None
             self.usb_speed = None
             self.last_activity = time.time()
@@ -81,6 +83,7 @@ class StreamManager:
                 stop_event=self._stop_event,
                 on_counts=self._on_counts,
                 on_fps=self._on_fps,
+                on_inference_time=self._on_inference_time,
             )
 
             self._capture_thread.start()
@@ -117,6 +120,7 @@ class StreamManager:
             self.running = False
             self.source = None
             self.fps = 0.0
+            self.inference_time = None
             self.error_message = None
             logger.info("Stream stopped")
 
@@ -166,6 +170,11 @@ class StreamManager:
             self.fps = fps
             self.last_activity = time.time()
 
+    def _on_inference_time(self, inference_time: float) -> None:
+        with self._state_lock:
+            self.inference_time = round(inference_time, 1)
+            self.last_activity = time.time()
+
     def _on_error(self, message: str) -> None:
         # Do not call self.stop() here; this callback runs inside the worker
         # threads, and stop() tries to join those same threads, which deadlocks.
@@ -191,6 +200,7 @@ class StreamManager:
                 "device_name": self.device_name,
                 "usb_speed": self.usb_speed,
                 "error_message": self.error_message,
+                "inference_time": self.inference_time,
             }
 
     def get_current_counts(self) -> dict:

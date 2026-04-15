@@ -103,6 +103,7 @@ class InferenceThread(threading.Thread):
         stop_event: threading.Event,
         on_counts: Optional[Callable[[dict], None]] = None,
         on_fps: Optional[Callable[[float], None]] = None,
+        on_inference_time: Optional[Callable[[float], None]] = None,
     ):
         super().__init__(daemon=True)
         self.detector = detector
@@ -112,6 +113,7 @@ class InferenceThread(threading.Thread):
         self.stop_event = stop_event
         self.on_counts = on_counts
         self.on_fps = on_fps
+        self.on_inference_time = on_inference_time
         self._frame_count = 0
         self._last_time = time.time()
 
@@ -123,7 +125,11 @@ class InferenceThread(threading.Thread):
                 continue
 
             try:
+                t0 = time.time()
                 result = self.detector.detect(frame)
+                inference_time = (time.time() - t0) * 1000.0
+                if self.on_inference_time:
+                    self.on_inference_time(inference_time)
                 if result is not None:
                     counts = self.counter.update(result)
                     if counts and self.on_counts:
