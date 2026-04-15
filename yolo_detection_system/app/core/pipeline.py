@@ -119,7 +119,7 @@ class InferenceThread(threading.Thread):
         self._last_time = time.time()
 
     def run(self) -> None:
-        while not self._stop_event.is_set():
+        while not self.stop_event.is_set():
             try:
                 frame = self.raw_queue.get(timeout=0.5)
             except queue.Empty:
