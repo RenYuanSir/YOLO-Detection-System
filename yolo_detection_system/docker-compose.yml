@@ -1,0 +1,19 @@
+services:
+  yolo-detection:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: yolo-detection:latest
+    container_name: yolo-detection
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - CUDA_VISIBLE_DEVICES=0
+    volumes:
+      - ./models:/app/models:ro
+      - ./logs:/app/logs
+      - /dev/bus/usb:/dev/bus/usb
+    ports:
+      - "8000:8000"
+    privileged: true
+    restart: unless-stopped
