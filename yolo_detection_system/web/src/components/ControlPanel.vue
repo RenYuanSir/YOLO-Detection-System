@@ -37,16 +37,28 @@
         </label>
       </div>
       
-      <!-- 视频路径输入 -->
+      <!-- 视频文件上传 -->
       <Transition name="slide">
         <div v-if="sourceType === 'video'" class="input-wrapper">
           <input
-            type="text"
-            class="input"
-            placeholder="/path/to/video.mp4"
-            :value="videoUrl"
-            @input="$emit('update:videoUrl', $event.target.value)"
+            ref="fileInput"
+            type="file"
+            accept="video/*"
+            class="file-input"
+            @change="handleFileChange"
           />
+          <button
+            type="button"
+            class="btn btn--secondary btn--small"
+            :disabled="isUploading"
+            @click="fileInput?.click()"
+          >
+            <span v-if="isUploading">上传中...</span>
+            <span v-else>选择视频文件</span>
+          </button>
+          <div v-if="selectedFileName" class="file-name">
+            已选择: {{ selectedFileName }}
+          </div>
         </div>
       </Transition>
     </div>
@@ -59,7 +71,7 @@
       <div class="button-group">
         <button
           class="btn btn--primary"
-          :disabled="isRunning"
+          :disabled="isRunning || (sourceType === 'video' && !videoReady)"
           @click="$emit('start')"
         >
           <span class="btn-icon">▶</span>
@@ -87,13 +99,31 @@
 </template>
 
 <script setup>
-defineProps({
+import { ref, computed } from 'vue'
+
+const props = defineProps({
   sourceType: { type: String, default: 'depthai' },
-  videoUrl: { type: String, default: '' },
-  isRunning: { type: Boolean, default: false }
+  selectedFileName: { type: String, default: '' },
+  isRunning: { type: Boolean, default: false },
+  isUploading: { type: Boolean, default: false }
 })
 
-defineEmits(['update:sourceType', 'update:videoUrl', 'start', 'stop', 'reset'])
+const emit = defineEmits(['update:sourceType', 'fileSelected', 'start', 'stop', 'reset'])
+
+const fileInput = ref(null)
+
+const videoReady = computed(() => {
+  return props.sourceType === 'depthai' || props.selectedFileName !== ''
+})
+
+function handleFileChange(event) {
+  const file = event.target.files?.[0]
+  if (file) {
+    emit('fileSelected', file)
+  }
+  // Reset input so the same file can be selected again if needed
+  event.target.value = ''
+}
 </script>
 
 <style scoped>
@@ -131,6 +161,17 @@ defineEmits(['update:sourceType', 'update:videoUrl', 'start', 'stop', 'reset'])
   padding-left: 28px;
 }
 
+.file-input {
+  display: none;
+}
+
+.file-name {
+  margin-top: var(--space-sm);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
 .button-group {
   display: flex;
   flex-wrap: wrap;
@@ -159,6 +200,6 @@ defineEmits(['update:sourceType', 'update:videoUrl', 'start', 'stop', 'reset'])
 .slide-leave-from {
   opacity: 1;
   transform: translateY(0);
-  max-height: 50px;
+  max-height: 100px;
 }
 </style>

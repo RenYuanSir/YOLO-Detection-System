@@ -24,6 +24,18 @@ export function useDetectionApi() {
     return data
   }
 
+  async function upload(file) {
+    const formData = new FormData()
+    formData.append('file', file)
+    const res = await fetch(`${API_BASE}/detection/upload`, {
+      method: 'POST',
+      body: formData
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.detail || '上传失败')
+    return data
+  }
+
   async function stop() {
     const res = await fetch(`${API_BASE}/detection/stop`, {
       method: 'POST'
@@ -44,6 +56,7 @@ export function useDetectionApi() {
     getStatus,
     getStats,
     start,
+    upload,
     stop,
     reset
   }

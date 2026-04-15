@@ -1,9 +1,13 @@
-from fastapi import APIRouter, HTTPException
+from pathlib import Path
+from fastapi import APIRouter, HTTPException, UploadFile, File
 from app.schemas.detection import StartRequest, DetectionStatus
 from app.services.stream_manager import StreamManager
 
 router = APIRouter(prefix="/detection", tags=["detection"])
 manager = StreamManager()
+
+UPLOAD_DIR = Path("uploads")
+UPLOAD_DIR.mkdir(exist_ok=True)
 
 
 @router.post("/start")
@@ -17,6 +21,20 @@ def start_detection(request: StartRequest):
         raise HTTPException(status_code=409, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=503, detail=str(e))
+
+
+@router.post("/upload")
+async def upload_video(file: UploadFile = File(...)):
+    if not file.content_type or not file.content_type.startswith("video/"):
+        raise HTTPException(status_code=400, detail="只支持视频文件")
+    try:
+        dest = UPLOAD_DIR / file.filename
+        with open(dest, "wb") as f:
+            while chunk := await file.read(1024 * 1024):
+                f.write(chunk)
+        return {"filename": file.filename, "path": str(dest)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"上传失败: {e}")
 
 
 @router.post("/stop")

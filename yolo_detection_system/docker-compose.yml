@@ -43,6 +43,7 @@ services:
     volumes:
       - ./models:/app/models:ro
       - ./logs:/app/logs
+      - ./uploads:/app/uploads
       - /dev/bus/usb:/dev/bus/usb
     expose:
       - "8000"

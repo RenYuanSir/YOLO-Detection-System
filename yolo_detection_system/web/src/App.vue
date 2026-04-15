@@ -24,8 +24,10 @@
         <!-- 控制面板 -->
         <ControlPanel
           v-model:source-type="sourceType"
-          v-model:video-url="videoUrl"
+          :selected-file-name="selectedFileName"
           :is-running="status.running"
+          :is-uploading="isUploading"
+          @file-selected="handleFileSelected"
           @start="startDetection"
           @stop="stopDetection"
           @reset="resetCounter"
@@ -89,6 +91,8 @@ const stats = ref({
 const logs = ref([])
 const sourceType = ref('depthai')
 const videoUrl = ref('')
+const selectedFileName = ref('')
+const isUploading = ref(false)
 
 // 计算属性
 const streamUrl = computed(() => {
@@ -130,6 +134,22 @@ const fetchStats = async () => {
   }
 }
 
+const handleFileSelected = async (file) => {
+  isUploading.value = true
+  try {
+    const data = await api.upload(file)
+    videoUrl.value = data.path
+    selectedFileName.value = data.filename
+    addLog('success', `视频已上传: ${data.filename}`)
+  } catch (e) {
+    addLog('error', e.message || '视频上传失败')
+    videoUrl.value = ''
+    selectedFileName.value = ''
+  } finally {
+    isUploading.value = false
+  }
+}
+
 const startDetection = async () => {
   const source = sourceType.value === 'depthai' ? 'depthai' : videoUrl.value
   if (!source) {
@@ -139,7 +159,7 @@ const startDetection = async () => {
   
   try {
     const data = await api.start(source)
-    addLog('success', `检测已启动: ${source}`)
+    addLog('success', `检测已启动: ${sourceType.value === 'depthai' ? 'DepthAI摄像头' : selectedFileName.value || '本地视频'}`)
     await fetchStatus()
   } catch (e) {
     addLog('error', e.message || '启动失败')
