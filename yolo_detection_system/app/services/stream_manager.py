@@ -63,8 +63,9 @@ class StreamManager:
             self.usb_speed = None
             self.last_activity = time.time()
 
-            if self._detector is None:
-                self._detector = ObjectDetector()
+            # Always create a fresh detector to avoid tracker state leakage
+            # between different sources or resolutions
+            self._detector = ObjectDetector()
 
             self._capture_thread = CaptureThread(
                 source=source,
@@ -112,6 +113,7 @@ class StreamManager:
 
             self._capture_thread = None
             self._inference_thread = None
+            self._detector = None
             self.running = False
             self.source = None
             self.fps = 0.0

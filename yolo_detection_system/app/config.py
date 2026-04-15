@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     MODEL_PATH: Path = MODELS_DIR / "best.pt"
 
     WINDOW_TITLE: str = "DepthAI-YOLO 目标检测系统"
-    CAMERA_PREVIEW_SIZE: tuple[int, int] = (520, 400)
+    CAMERA_PREVIEW_SIZE: tuple[int, int] = (640, 480)
     INFERENCE_SIZE: tuple[int, int] = (640, 640)
 
     CUDA_DEVICE: str = "cuda:0"

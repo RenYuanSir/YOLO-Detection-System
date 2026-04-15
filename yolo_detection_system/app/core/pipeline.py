@@ -78,6 +78,9 @@ class CaptureThread(threading.Thread):
                 frame = None
                 if self.camera.is_connected():
                     frame = self.camera.get_frame()
+                    # DepthAI returns RGB; convert to BGR for OpenCV/tracker compatibility
+                    if frame is not None:
+                        frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
 
                 if frame is not None:
                     try:
@@ -116,7 +119,7 @@ class InferenceThread(threading.Thread):
         self._last_time = time.time()
 
     def run(self) -> None:
-        while not self.stop_event.is_set():
+        while not self._stop_event.is_set():
             try:
                 frame = self.raw_queue.get(timeout=0.5)
             except queue.Empty:
