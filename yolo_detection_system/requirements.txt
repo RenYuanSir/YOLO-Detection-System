@@ -6,5 +6,5 @@ pydantic-settings>=2.6.0
 ultralytics==8.3.63
 opencv-python-headless>=4.10.0
 loguru>=0.7.0
-numpy>=1.26.0
+numpy==1.26.4
 depthai>=2.30.0,<3.0.0
