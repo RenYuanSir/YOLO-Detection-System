@@ -63,8 +63,7 @@ def export_stats(
                     r["class"] = r.get("class", "unknown")
                     r["count"] = r.get("count", 0)
                 all_records.extend(day_records)
-        current = date(current.year, current.month, current.day)
-        current = current + timedelta(days=1)
+        current += timedelta(days=1)
 
     if format == "json":
         return JSONResponse(content=all_records)
@@ -72,8 +71,7 @@ def export_stats(
     # CSV format
     output = io.StringIO()
     writer = csv.writer(output)
-    # UTF-8 BOM for Excel
-    output.write("﻿")
+    # UTF-8 BOM for Excel (handled by utf-8-sig encoding below)
     writer.writerow(["日期", "时间", "类别", "数量"])
     for r in all_records:
         writer.writerow([r.get("date", ""), r.get("timestamp", ""), r.get("class", ""), r.get("count", 0)])
