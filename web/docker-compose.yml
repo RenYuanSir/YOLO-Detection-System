@@ -1,0 +1,66 @@
+# ============================================
+# Docker Compose - AI目标检测系统
+# ============================================
+
+version: '3.8'
+
+services:
+  # 前端服务
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: detection-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - detection-network
+    # 资源限制（边缘工控机优化）
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+        reservations:
+          cpus: '0.1'
+          memory: 64M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # 后端服务（示例配置，需根据实际后端调整）
+#  backend:
+#    image: detection-backend:latest
+#    container_name: detection-backend
+#    expose:
+#      - "8000"
+#    environment:
+#      - PYTHONUNBUFFERED=1
+#      - LOG_LEVEL=INFO
+#    volumes:
+#      - ./models:/app/models:ro
+#      - ./data:/app/dat
+#    restart: unless-stopped
+#    networks:
+#      - detection-network
+#    privileged: true  # DepthAI摄像头需要
+#    devices:
+#      - /dev/bus/usb:/dev/bus/usb  # USB设备访问
+#    deploy:
+#      resources:
+#        limits:
+#          cpus: '2.0'
+#          memory: 1G
+#        reservations:
+#          cpus: '0.5'
+#          memory: 256M
+
+networks:
+  detection-network:
+    driver: bridge
