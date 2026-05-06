@@ -2,26 +2,33 @@ import json
 from pathlib import Path
 
 import psutil
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
+from app.config import settings
 from app.schemas.alarm import AlarmConfig
 
 router = APIRouter(prefix="/system", tags=["system"])
 
-ALARM_CONFIG_PATH = Path("logs/alarm_config.json")
+ALARM_CONFIG_PATH = settings.LOG_DIR / "alarm_config.json"
 
 
 def _load_alarm_config() -> AlarmConfig:
-    if ALARM_CONFIG_PATH.exists():
-        with open(ALARM_CONFIG_PATH, "r", encoding="utf-8") as f:
-            return AlarmConfig(**json.load(f))
-    return AlarmConfig()
+    try:
+        if ALARM_CONFIG_PATH.exists():
+            with open(ALARM_CONFIG_PATH, "r", encoding="utf-8") as f:
+                return AlarmConfig(**json.load(f))
+        return AlarmConfig()
+    except (json.JSONDecodeError, OSError) as e:
+        raise HTTPException(status_code=500, detail=f"Failed to load alarm config: {e}")
 
 
 def _save_alarm_config(config: AlarmConfig) -> None:
-    ALARM_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(ALARM_CONFIG_PATH, "w", encoding="utf-8") as f:
-        json.dump(config.model_dump(), f, indent=2)
+    try:
+        ALARM_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(ALARM_CONFIG_PATH, "w", encoding="utf-8") as f:
+            json.dump(config.model_dump(), f, indent=2)
+    except OSError as e:
+        raise HTTPException(status_code=500, detail=f"Failed to save alarm config: {e}")
 
 
 @router.get("/metrics")
