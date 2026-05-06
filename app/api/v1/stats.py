@@ -59,10 +59,25 @@ def export_stats(
             with open(log_file, "r", encoding="utf-8") as f:
                 day_records = json.load(f)
                 for r in day_records:
-                    r["date"] = current.isoformat()
-                    r["class"] = r.get("class", "unknown")
-                    r["count"] = r.get("count", 0)
-                all_records.extend(day_records)
+                    date_str = current.isoformat()
+                    ts = r.get("timestamp", "")
+                    # Snapshot format: {"timestamp": "...", "counts": {"class": count}}
+                    if "counts" in r and isinstance(r["counts"], dict):
+                        for cls, cnt in r["counts"].items():
+                            all_records.append({
+                                "date": date_str,
+                                "timestamp": ts,
+                                "class": cls,
+                                "count": cnt,
+                            })
+                    else:
+                        # Individual record format: {"timestamp": "...", "class": "...", "count": N}
+                        all_records.append({
+                            "date": date_str,
+                            "timestamp": ts,
+                            "class": r.get("class", "unknown"),
+                            "count": r.get("count", 0),
+                        })
         current += timedelta(days=1)
 
     if format == "json":
